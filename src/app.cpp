@@ -29,6 +29,27 @@
 #include <QUrl>
 #include <thread>
 
+namespace {
+// 找出 Capturer::monitors() 某個螢幕對應的 QScreen。
+// Qt 6 在 Windows 上 QScreen::name() 是螢幕型號（例如 "Mi monitor"），不是 \\.\DISPLAYn，
+// 所以改用位置比對：QScreen::geometry() 的左上角是原生（實體像素）座標，只有寬高依縮放比例換算。
+QScreen *screenForMonitor(const MonitorInfo &mon)
+{
+    const QList<QScreen *> screens = QGuiApplication::screens();
+    for (QScreen *s : screens) {
+        const QRect g = s->geometry();
+        const QRect native(g.topLeft(), (QSizeF(g.size()) * s->devicePixelRatio()).toSize());
+        if (native.contains(mon.rect.center()))
+            return s;
+    }
+    for (QScreen *s : screens) {
+        if (s->name() == mon.deviceName)
+            return s;
+    }
+    return QGuiApplication::primaryScreen();
+}
+} // namespace
+
 App::App(bool startMinimized, QObject *parent) : QObject(parent)
 {
     m_settings = AppSettings::load();
@@ -278,10 +299,7 @@ void App::startCountdown()
     QString caption;
     if (m_targetMonitor >= 0 && m_targetMonitor < monitors.size()) {
         const MonitorInfo &mon = monitors.at(m_targetMonitor);
-        for (QScreen *s : QGuiApplication::screens()) {
-            if (s->name() == mon.deviceName)
-                screen = s;
-        }
+        screen = screenForMonitor(mon);
         if (monitors.size() > 1)
             caption = tr("Recording: %1").arg(mon.displayName());
     }
