@@ -15,8 +15,10 @@ enum class WatermarkPosition { TopLeft = 0, TopRight = 1, BottomLeft = 2, Bottom
 
 struct AppSettings
 {
+    static constexpr int kMonitorFollowMouse = -1;
+
     // 錄影
-    int monitorIndex = 0;                 // DXGI 輸出索引
+    int monitorIndex = kMonitorFollowMouse; // Capturer::monitors() 索引；-1 = 按下快捷鍵時滑鼠所在的螢幕
     VideoFormat format = VideoFormat::Mp4;
     Resolution resolution = Resolution::Original;
     int fps = 30;

@@ -47,6 +47,8 @@ private:
     void registerHotkey(bool warnOnFailure);
     void refreshFfmpeg(const QString &preferredPath);
     void startCountdown();
+    void closeCountdownOverlay();
+    void rebuildMonitorMenu();
     void startRecording();
     void onRecorderState(Recorder::State state);
     void onRecordingFinished(const QString &file, bool ok, Recorder::StopReason reason, const QString &error);
@@ -65,6 +67,7 @@ private:
     QAction *m_actAbout = nullptr;
     QAction *m_actQuit = nullptr;
     QAction *m_actStatus = nullptr;
+    QMenu *m_monitorMenu = nullptr;
 
     GlobalHotkey *m_hotkey = nullptr;
     Recorder *m_recorder = nullptr;
@@ -88,6 +91,8 @@ private:
     QTimer m_tick;
     bool m_blink = false;
     QPointer<QLabel> m_countdownLabel;
+    QPointer<QWidget> m_screenFrame;
+    int m_targetMonitor = 0;            // 這次錄影實際要錄的 Capturer::monitors() 索引
     QTimer m_countdownTimer;
     int m_countdownLeft = 0;
     bool m_quitWhenDone = false;

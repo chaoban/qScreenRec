@@ -5,11 +5,13 @@
 #include "capture/capturer.h"
 #include "ui/aboutdialog.h"
 #include "ui/helpdialog.h"
+#include "ui/screenframe.h"
 #include "ui/settingsdialog.h"
 #include "ui/theme.h"
 #include "version.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QApplication>
 #include <QDesktopServices>
 #include <QDir>
@@ -47,6 +49,9 @@ App::App(bool startMinimized, QObject *parent) : QObject(parent)
     m_actStatus->setEnabled(false);
     m_menu->addSeparator();
     m_actRecord = m_menu->addAction(QString(), this, &App::toggleRecording);
+    m_monitorMenu = m_menu->addMenu(QString());
+    connect(m_monitorMenu, &QMenu::aboutToShow, this, &App::rebuildMonitorMenu);
+    rebuildMonitorMenu(); // 先建一次，避免第一次展開時子選單是空的
     m_actFolder = m_menu->addAction(QString(), this, &App::openOutputFolder);
     m_menu->addSeparator();
     m_actSettings = m_menu->addAction(QString(), this, [this] { showSettings(); });
@@ -76,8 +81,7 @@ App::App(bool startMinimized, QObject *parent) : QObject(parent)
     connect(&m_countdownTimer, &QTimer::timeout, this, [this] {
         if (--m_countdownLeft <= 0) {
             m_countdownTimer.stop();
-            if (m_countdownLabel)
-                m_countdownLabel->deleteLater();
+            closeCountdownOverlay();
             // 等倒數視窗從畫面上消失後再開始，避免被錄進去
             QTimer::singleShot(200, this, &App::startRecording);
         } else if (m_countdownLabel) {
@@ -150,6 +154,7 @@ void App::applyLanguage()
 
 void App::retranslate()
 {
+    m_monitorMenu->setTitle(tr("Screen to record"));
     m_actFolder->setText(tr("Open recordings folder"));
     m_actSettings->setText(tr("Settings…"));
     m_actHelp->setText(tr("Help") + QStringLiteral("\tF1"));
@@ -232,8 +237,7 @@ void App::toggleRecording()
 {
     if (m_countdownTimer.isActive()) { // 倒數中再按一次 = 取消
         m_countdownTimer.stop();
-        if (m_countdownLabel)
-            m_countdownLabel->deleteLater();
+        closeCountdownOverlay();
         updateTray();
         return;
     }
@@ -256,6 +260,8 @@ void App::toggleRecording()
                                 QSystemTrayIcon::Information, 3000);
             return;
         }
+        // 在按下快捷鍵的這一刻決定要錄哪個螢幕（「滑鼠所在螢幕」以此時的游標位置為準）
+        m_targetMonitor = Capturer::resolveMonitorIndex(m_settings.monitorIndex, Capturer::monitors());
         if (m_settings.countdownSec > 0)
             startCountdown();
         else
@@ -266,15 +272,23 @@ void App::toggleRecording()
 
 void App::startCountdown()
 {
-    // 在要錄影的螢幕中央顯示倒數數字
+    // 在要錄影的螢幕中央顯示倒數數字，並在螢幕四周框出範圍
     QScreen *screen = QGuiApplication::primaryScreen();
     const QList<MonitorInfo> monitors = Capturer::monitors();
-    if (m_settings.monitorIndex >= 0 && m_settings.monitorIndex < monitors.size()) {
-        const QString dev = monitors.at(m_settings.monitorIndex).deviceName;
+    QString caption;
+    if (m_targetMonitor >= 0 && m_targetMonitor < monitors.size()) {
+        const MonitorInfo &mon = monitors.at(m_targetMonitor);
         for (QScreen *s : QGuiApplication::screens()) {
-            if (s->name() == dev)
+            if (s->name() == mon.deviceName)
                 screen = s;
         }
+        if (monitors.size() > 1)
+            caption = tr("Recording: %1").arg(mon.displayName());
+    }
+    if (monitors.size() > 1) { // 只有一個螢幕時不需要框
+        auto *frame = new ScreenFrame(screen, caption);
+        frame->show();
+        m_screenFrame = frame;
     }
     auto *label = new QLabel;
     label->setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool | Qt::WindowTransparentForInput);
@@ -295,10 +309,47 @@ void App::startCountdown()
     updateTray();
 }
 
+void App::closeCountdownOverlay()
+{
+    if (m_countdownLabel)
+        m_countdownLabel->deleteLater();
+    if (m_screenFrame) {
+        m_screenFrame->hide();
+        m_screenFrame->deleteLater();
+    }
+}
+
+void App::rebuildMonitorMenu()
+{
+    m_monitorMenu->clear();
+    auto *group = new QActionGroup(m_monitorMenu);
+    group->setExclusive(true);
+    const QList<MonitorInfo> monitors = Capturer::monitors();
+    // 指定的螢幕已拔除時，實際行為是「滑鼠所在螢幕」，勾選狀態也照這樣顯示
+    const int current = m_settings.monitorIndex < monitors.size() ? m_settings.monitorIndex
+                                                                  : int(AppSettings::kMonitorFollowMouse);
+    auto add = [this, group, current](const QString &text, int value) {
+        QAction *a = m_monitorMenu->addAction(text);
+        a->setCheckable(true);
+        a->setChecked(current == value);
+        group->addAction(a);
+        connect(a, &QAction::triggered, this, [this, value] {
+            m_settings.monitorIndex = value;
+            m_settings.save();
+        });
+    };
+    add(tr("Screen under the mouse pointer"), AppSettings::kMonitorFollowMouse);
+    m_monitorMenu->addSeparator();
+    for (const MonitorInfo &m : monitors)
+        add(m.displayName(), m.index);
+}
+
 void App::startRecording()
 {
     QString error;
-    if (!m_recorder->start(m_settings, m_ffmpegPath, pickEncoder(), &error)) {
+    AppSettings s = m_settings;
+    s.monitorIndex = m_targetMonitor; // 用按下快捷鍵當下決定的螢幕，倒數期間移動滑鼠不影響
+    if (!m_recorder->start(s, m_ffmpegPath, pickEncoder(), &error)) {
         QMessageBox::critical(nullptr, QStringLiteral(APP_NAME), tr("Could not start recording.\n\n%1").arg(error));
     }
 }
@@ -366,6 +417,7 @@ void App::updateTray()
         m_actRecord->setText(tr("Start recording") + QLatin1Char('\t') + hotkeyText());
     }
     m_actRecord->setEnabled(st != Recorder::State::Finishing);
+    m_monitorMenu->setEnabled(st == Recorder::State::Idle && !m_countdownTimer.isActive());
     m_actStatus->setText(QStringLiteral("%1 – %2").arg(QStringLiteral(APP_NAME), status));
     m_tray->setToolTip(QStringLiteral("%1\n%2").arg(QStringLiteral(APP_NAME), status));
 }
@@ -452,8 +504,7 @@ void App::quit()
 {
     if (m_countdownTimer.isActive()) {
         m_countdownTimer.stop();
-        if (m_countdownLabel)
-            m_countdownLabel->deleteLater();
+        closeCountdownOverlay();
     }
     if (m_recorder->state() != Recorder::State::Idle) {
         m_quitWhenDone = true;

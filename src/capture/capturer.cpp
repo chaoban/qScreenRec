@@ -52,6 +52,33 @@ QList<MonitorInfo> Capturer::monitors()
     return list;
 }
 
+int Capturer::monitorIndexAtCursor(const QList<MonitorInfo> &list)
+{
+    POINT pt{};
+    if (!GetCursorPos(&pt))
+        return 0;
+    const auto hMon = reinterpret_cast<quintptr>(MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST));
+    for (const MonitorInfo &m : list) {
+        if (m.handle == hMon)
+            return m.index;
+    }
+    for (const MonitorInfo &m : list) {
+        if (m.rect.contains(pt.x, pt.y))
+            return m.index;
+    }
+    return 0;
+}
+
+int Capturer::resolveMonitorIndex(int setting, const QList<MonitorInfo> &list)
+{
+    if (list.isEmpty())
+        return 0;
+    // -1 = 跟著滑鼠；指定的螢幕已拔除時也改為滑鼠所在螢幕
+    if (setting < 0 || setting >= list.size())
+        return monitorIndexAtCursor(list);
+    return setting;
+}
+
 std::unique_ptr<Capturer> Capturer::create(const MonitorInfo &monitor, QString *error)
 {
     QString dxgiError;

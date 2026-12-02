@@ -438,7 +438,7 @@ void Recorder::run(Job job)
         finish(false);
         return;
     }
-    const MonitorInfo monitor = monitors.value(qBound(0, s.monitorIndex, int(monitors.size()) - 1));
+    const MonitorInfo monitor = monitors.value(Capturer::resolveMonitorIndex(s.monitorIndex, monitors));
     std::unique_ptr<Capturer> cap = Capturer::create(monitor, &error);
     if (!cap) {
         error = tr("Screen capture could not be started.") + QLatin1Char('\n') + error;

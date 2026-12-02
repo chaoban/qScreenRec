@@ -10,10 +10,10 @@
 .PARAMETER Sign
   本機測試用：以自簽憑證簽章（上傳 Store 不需簽章，Store 會重新簽）
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File scripts\build_msix.ps1 -Version 1.0.0.0
+  powershell -ExecutionPolicy Bypass -File scripts\build_msix.ps1 -Version 1.0.1.0
 #>
 param(
-    [string]$Version = "1.0.0.0",
+    [string]$Version = "1.0.1.0",
     [string]$IdentityName = "SAISAI.Dev.qScreenRec",
     [string]$Publisher = "CN=8EE2A838-6C91-4290-8711-F41153FB93C1",
     [string]$PublisherDisplayName = "SAISAI.Dev",

@@ -72,6 +72,7 @@ QWidget *SettingsDialog::buildRecordingTab()
     form->setLabelAlignment(Qt::AlignRight);
 
     m_monitor = new QComboBox;
+    m_monitor->addItem(tr("Screen under the mouse pointer"), AppSettings::kMonitorFollowMouse);
     for (const MonitorInfo &m : Capturer::monitors())
         m_monitor->addItem(m.displayName(), m.index);
     selectData(m_monitor, m_settings.monitorIndex);

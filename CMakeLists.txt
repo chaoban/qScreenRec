@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(qScreenRec VERSION 1.0.0 LANGUAGES CXX)
+project(qScreenRec VERSION 1.0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -39,6 +39,7 @@ set(SOURCES
     src/ui/aboutdialog.cpp         src/ui/aboutdialog.h
     src/ui/helpdialog.cpp          src/ui/helpdialog.h
     src/ui/hotkeyedit.cpp          src/ui/hotkeyedit.h
+    src/ui/screenframe.cpp         src/ui/screenframe.h
     resources/resources.qrc
     resources/qScreenRec.manifest   # Per-Monitor V2 DPI 感知（MSVC 會合併進內嵌 manifest）
     ${CMAKE_CURRENT_BINARY_DIR}/app.rc

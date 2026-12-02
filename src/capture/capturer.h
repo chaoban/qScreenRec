@@ -33,6 +33,10 @@ public:
     const MonitorInfo &monitor() const { return m_monitor; }
 
     static QList<MonitorInfo> monitors();
+    // 滑鼠游標目前所在螢幕在 monitors() 中的索引（找不到時回傳主螢幕 0）
+    static int monitorIndexAtCursor(const QList<MonitorInfo> &list);
+    // 把設定值（可能是 -1 = 跟著滑鼠）轉成實際的 monitors() 索引
+    static int resolveMonitorIndex(int setting, const QList<MonitorInfo> &list);
     // 依序嘗試 DXGI → GDI
     static std::unique_ptr<Capturer> create(const MonitorInfo &monitor, QString *error);
 

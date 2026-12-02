@@ -40,7 +40,15 @@ AppSettings AppSettings::load()
 {
     QSettings s; // 非 const：load 時會寫入一次性的遷移旗標
     AppSettings a;
-    a.monitorIndex = s.value("record/monitor", 0).toInt();
+    a.monitorIndex = qMax(int(kMonitorFollowMouse), s.value("record/monitor", kMonitorFollowMouse).toInt());
+    // 1.0.0 預設固定錄第 1 個螢幕（主螢幕）；1.0.1 起預設改為「滑鼠所在螢幕」（只遷移一次）
+    if (!s.value("record/monitorMigrated", false).toBool()) {
+        if (a.monitorIndex == 0) {
+            a.monitorIndex = kMonitorFollowMouse;
+            s.setValue("record/monitor", a.monitorIndex);
+        }
+        s.setValue("record/monitorMigrated", true);
+    }
     a.format = readEnum(s, "record/format", VideoFormat::Mp4, 2);
     a.resolution = readEnum(s, "record/resolution", Resolution::Original, 5);
     a.fps = qBound(5, s.value("record/fps", 30).toInt(), 60);

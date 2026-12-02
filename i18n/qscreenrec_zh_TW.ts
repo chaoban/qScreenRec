@@ -167,13 +167,13 @@ Place ffmpeg.exe next to qScreenRec.exe, or set its location in Settings → Gen
     <message>
         <location filename="../src/app.cpp" line="325"/>
         <source>Recording stopped because the disk is almost full.</source>
-        <translation>ç£ç¢ç©ºéå¿«ç¨å®ï¼å·²èªååæ­¢éå½±ã</translation>
+        <translation>磁碟空間快用完，已自動停止錄影。</translation>
     </message>
     <message>
         <location filename="../src/app.cpp" line="327"/>
         <source>The chosen folder was unavailable, so it was saved to:
 %1</source>
-        <translation>åæ¬è¨­å®çè³æå¤¾ç¡æ³ä½¿ç¨ï¼å·²æ¹å­å°ï¼
+        <translation>原本設定的資料夾無法使用，已改存到：
 %1</translation>
     </message>
     <message>
@@ -230,6 +230,21 @@ Place ffmpeg.exe next to qScreenRec.exe, or set its location in Settings → Gen
         <location filename="../src/app.cpp" line="366"/>
         <source>Start recording</source>
         <translation>開始錄影</translation>
+    </message>
+    <message>
+        <location filename="../src/app.cpp" line="0"/>
+        <source>Screen to record</source>
+        <translation>錄製螢幕</translation>
+    </message>
+    <message>
+        <location filename="../src/app.cpp" line="0"/>
+        <source>Screen under the mouse pointer</source>
+        <translation>滑鼠所在的螢幕</translation>
+    </message>
+    <message>
+        <location filename="../src/app.cpp" line="0"/>
+        <source>Recording: %1</source>
+        <translation>將錄製：%1</translation>
     </message>
 </context>
 <context>
@@ -294,10 +309,10 @@ Place ffmpeg.exe next to qScreenRec.exe, or set its location in Settings → Gen
 %1
 
 At least 300 MB is required.</source>
-        <translation>ç£ç¢ç©ºéä¸è¶³ï¼
+        <translation>磁碟空間不足：
 %1
 
-è³å°éè¦ 300 MBã</translation>
+至少需要 300 MB。</translation>
     </message>
     <message>
         <location filename="../src/core/recorder.cpp" line="437"/>
@@ -322,13 +337,13 @@ At least 300 MB is required.</source>
     <message>
         <location filename="../src/core/recorder.cpp" line="602"/>
         <source>The disk is full.</source>
-        <translation>ç£ç¢å·²æ»¿ã</translation>
+        <translation>磁碟已滿。</translation>
     </message>
     <message>
         <location filename="../src/core/recorder.cpp" line="617"/>
         <source>Converting to GIF failed. The recording was kept as:
 %1</source>
-        <translation>è½æ GIF å¤±æï¼éå½±å·²ä¿ççºï¼
+        <translation>轉換 GIF 失敗，錄影已保留為：
 %1</translation>
     </message>
 </context>
@@ -649,6 +664,11 @@ At least 300 MB is required.</source>
         <location filename="../src/ui/settingsdialog.cpp" line="300"/>
         <source>FFmpeg %1</source>
         <translation>FFmpeg %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/settingsdialog.cpp" line="0"/>
+        <source>Screen under the mouse pointer</source>
+        <translation>滑鼠所在的螢幕</translation>
     </message>
 </context>
 <context>
