@@ -24,7 +24,7 @@ void ScreenFrame::paintEvent(QPaintEvent *)
 {
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
-    const QColor accent(QLatin1String(Theme::kAccent));
+    const QColor accent{QLatin1String(Theme::kAccent)};
 
     // 外框
     constexpr int kBorder = 6;
