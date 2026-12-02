@@ -17,9 +17,15 @@ KEY FEATURES
 • Time limit: stop automatically after a set number of minutes
 • Text watermark: up to 20 characters, with position and opacity
 • Hardware acceleration: uses NVIDIA, Intel or AMD GPU encoders automatically
-• Multi-monitor: choose which screen to record
+• Multi-monitor: records the screen under the mouse pointer, marked with an orange border during the countdown; or pick a fixed monitor
 • English and Traditional Chinese interface, help on F1
 • No sign-up, no internet required — recordings stay on your PC
+
+## What's new in this version (1.0.1)
+• Multi-monitor: records the screen under the mouse pointer by default
+• An orange border marks the screen to be recorded during the countdown
+• New "Screen to record" tray menu for quick switching
+• Fixed some garbled Chinese messages
 
 ## Product features
 1. Global hotkey to start / stop recording
@@ -31,7 +37,7 @@ KEY FEATURES
 7. Automatic stop after a time limit
 8. Text watermark up to 20 characters
 9. NVIDIA / Intel / AMD hardware encoding
-10. Multi-monitor support
+10. Multi-monitor: records the screen under the mouse by default, switch from the tray menu
 11. Countdown before recording
 12. English and Traditional Chinese
 
@@ -45,6 +51,6 @@ screen recorder, screen capture, video recording, tutorial, watermark, GIF, desk
 This app uses Qt (LGPL v3) and FFmpeg (LGPL v3). See About → Licenses in the app.
 
 ## Developer info
-- Website: [TO FILL]
+- Website: https://github.com/chaoban/qScreenRec
 - Support contact: aisais.dev@gmail.com
 - Privacy policy URL: [TO FILL]

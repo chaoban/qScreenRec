@@ -43,7 +43,14 @@ powershell -ExecutionPolicy Bypass -File scripts\build_msix.ps1 -Version 1.0.0.0
 
 > qScreenRec is a Win32 (Qt) desktop application packaged with MSIX. It needs full trust to capture the desktop via DXGI Desktop Duplication, register a global hotkey, show a system tray icon, and launch the bundled FFmpeg encoder process.
 
-## 五、授權合規
+## 五、送出更新版本（例如 1.0.1）
+
+上架後的每次更新都照 [update_1.0.1.md](update_1.0.1.md) 的步驟：在 Partner Center 按「更新」建立新提交，只換套件並填「此版本的新功能」，其他欄位沿用。
+
+- [x] 1.0.0.0：2026-12 已上架 Microsoft Store
+- [ ] 1.0.1.0：上傳 `dist\qScreenRec_1.0.1.0_x64.msix`，填新功能說明，送審
+
+## 六、授權合規
 
 - [ ] 只附 **LGPL** 版 FFmpeg（`fetch_ffmpeg.ps1` 預設下載的就是 LGPL 版），不可用含 x264 的 GPL 版
 - [ ] Qt 以 DLL 動態連結（windeployqt 已處理），關於頁與「授權資訊」已列出 Qt / FFmpeg 授權與原始碼網址
