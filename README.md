@@ -22,6 +22,8 @@ A system-tray screen recorder for Windows 11. Press a hotkey to start, press it 
 
 ## 架構
 
+完整的模組清單、相依圖、執行緒、設定機碼與「修改影響矩陣」見 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
 | 模組 | 說明 |
 |---|---|
 | `src/capture/` | DXGI Desktop Duplication 擷取（失敗時自動改用 GDI） |
@@ -49,6 +51,17 @@ powershell -ExecutionPolicy Bypass -File scripts\build_msix.ps1 -Version 1.0.0.0
 ```
 
 也可以直接用 Qt Creator 或 Visual Studio 開啟 `CMakeLists.txt`。執行時 `ffmpeg.exe` 需放在 `qScreenRec.exe` 旁、`ffmpeg\` 子資料夾，或系統 PATH 中，也可以在設定中指定。
+
+### 測試與回歸檢查
+
+每次修改功能或修 bug 都要跑（規則見 [CLAUDE.md](CLAUDE.md)）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\test.ps1               # 編譯主程式＋單元測試
+powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Integration  # 再加真的錄影的整合測試（需要 third_party\ffmpeg）
+```
+
+接著依 [docs/REGRESSION_CHECKLIST.md](docs/REGRESSION_CHECKLIST.md) 做冒煙測試與受影響模組的手動檢查。
 
 ### 修改翻譯
 

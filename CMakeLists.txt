@@ -72,3 +72,11 @@ if(WINDEPLOYQT)
         DEPENDS qScreenRec
         COMMENT "Running windeployqt")
 endif()
+
+# 自動化測試（Qt Test + CTest）：scripts\test.ps1，或 cmake -DQSR_BUILD_TESTS=ON
+# 預設關閉，不影響 scripts\build.ps1 與 MSIX 打包。說明見 docs/REGRESSION_CHECKLIST.md
+option(QSR_BUILD_TESTS "Build the automated tests (Qt Test + CTest)" OFF)
+if(QSR_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
