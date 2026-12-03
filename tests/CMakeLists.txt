@@ -14,6 +14,12 @@ get_filename_component(QSR_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 set(SRC "${QSR_ROOT}/src")
 get_filename_component(QSR_QT_BIN_DIR "${Qt6_DIR}/../../../bin" ABSOLUTE)
 
+# 每個測試的完整 Qt Test 輸出另存 build-tests/test-logs/<測試名稱>.txt（scripts\test.ps1 失敗時會印出來）。
+# 原因：從沒有主控台視窗的行程（例如遠端代跑）執行時，Qt Test 寫到 stdout 的內容會改送 OutputDebugString，
+# ctest 的 --output-on-failure 就什麼都看不到；寫進檔案則一定有內容。
+set(QSR_TEST_LOG_DIR "${CMAKE_BINARY_DIR}/test-logs")
+file(MAKE_DIRECTORY "${QSR_TEST_LOG_DIR}")
+
 # 整合測試用的 ffmpeg：執行時環境變數 QSR_FFMPEG 優先，其次 third_party/ffmpeg/ffmpeg.exe，最後自動尋找
 set(QSR_TEST_FFMPEG "${QSR_ROOT}/third_party/ffmpeg/ffmpeg.exe")
 
@@ -32,12 +38,14 @@ function(qsr_add_test name)
         target_compile_options(${name} PRIVATE /utf-8 /W3)
     endif()
     target_link_libraries(${name} PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test ${T_LIBS})
-    add_test(NAME ${name} COMMAND ${name})
+    # 兩份輸出：紀錄檔（一定有內容）＋ stdout（給 ctest --output-on-failure）
+    add_test(NAME ${name} COMMAND ${name} -o "${QSR_TEST_LOG_DIR}/${name}.txt,txt" -o "-,txt")
     set_tests_properties(${name} PROPERTIES
         LABELS "${T_LABELS}"
         TIMEOUT ${T_TIMEOUT}
-        # 讓測試執行檔找得到 Qt 的 DLL（CMake 3.22 以上）
-        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QSR_QT_BIN_DIR}")
+        # PATH：讓測試執行檔找得到 Qt 的 DLL（CMake 3.22 以上）
+        # QT_FORCE_STDERR_LOGGING：沒有主控台視窗時也照常寫到 stdout，不改送 OutputDebugString
+        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QSR_QT_BIN_DIR};QT_FORCE_STDERR_LOGGING=set:1")
 endfunction()
 
 # ── 與平台無關的單元測試 ─────────────────────────────────────────

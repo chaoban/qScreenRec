@@ -7,7 +7,9 @@
   3. 執行 ctest
      預設：只跑單元測試（label unit，約 10 秒）
      -Integration：再加跑真的錄影的整合測試（約 1～2 分鐘，需要已登入且未鎖定的桌面，以及 third_party\ffmpeg\ffmpeg.exe）
-  結果另存 build-tests\test-results.xml（JUnit 格式）。全部通過時結束代碼為 0。
+  4. 列出每個測試的結果；有失敗時印出 FAIL! 訊息與前後文
+  結果另存 build-tests\test-results.xml（JUnit 格式），每個測試的完整輸出在 build-tests\test-logs\<測試名稱>.txt。
+  全部通過時結束代碼為 0。
   每次修改功能或修 bug 都要跑，規則見 CLAUDE.md 與 docs\REGRESSION_CHECKLIST.md。
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\test.ps1
@@ -55,15 +57,41 @@ if ($LASTEXITCODE) { throw "編譯失敗（主程式或測試），請先修正�
 
 # 4. 執行測試（Qt 的 DLL 從 $QtDir\bin 載入）
 $env:PATH = "$QtDir\bin;$env:PATH"
+$LogDir = Join-Path $Build "test-logs"
+Remove-Item (Join-Path $LogDir "*.txt") -ErrorAction SilentlyContinue  # 只留這次的紀錄
 $ctestArgs = @("--test-dir", $Build, "-C", $Config, "--output-on-failure", "--output-junit", "test-results.xml")
 if (-not $Integration) { $ctestArgs += @("-L", "unit") }
 if ($Filter) { $ctestArgs += @("-R", $Filter) }
 Write-Host ("`n執行測試：" + $(if ($Integration) { "單元 + 整合" } else { "單元（加 -Integration 可再跑真實錄影）" })) -ForegroundColor Cyan
 & $ctest @ctestArgs
 $code = $LASTEXITCODE
+
+# 5. 逐一列出測試結果（讀 build-tests\test-logs\*.txt；Qt Test 的紀錄檔是 UTF-8）
+$failedLogs = @()
+$logs = @(Get-ChildItem $LogDir -Filter "*.txt" -ErrorAction SilentlyContinue | Sort-Object Name)
+if ($logs.Count -gt 0) {
+    Write-Host "`n各測試結果（完整輸出在 build-tests\test-logs\）：" -ForegroundColor Cyan
+    foreach ($log in $logs) {
+        $totals = Get-Content $log.FullName -Encoding UTF8 | Where-Object { $_ -match '^Totals:' } | Select-Object -Last 1
+        $ok = $totals -and ($totals -match '\b0 failed')
+        if (-not $totals) { $totals = "沒有 Totals 行：測試可能當掉或逾時" }
+        if (-not $ok) { $failedLogs += $log }
+        Write-Host ("  {0,-26} {1}" -f $log.BaseName, $totals) -ForegroundColor $(if ($ok) { "Gray" } else { "Red" })
+    }
+}
+foreach ($log in $failedLogs) {
+    Write-Host ("`n── {0} ──" -f $log.BaseName) -ForegroundColor Red
+    $hits = Select-String -Path $log.FullName -Encoding UTF8 -Pattern '^(FAIL!|XPASS|QFATAL|QWARN)' -Context 0, 3
+    if ($hits) {
+        foreach ($h in $hits) { Write-Host $h.Line; $h.Context.PostContext | Write-Host }
+    } else {
+        Get-Content $log.FullName -Encoding UTF8 -Tail 20 | Write-Host  # 當掉時沒有 FAIL! 行，印最後 20 行
+    }
+}
+
 if ($code -eq 0) {
     Write-Host "`n全部測試通過。接著依 docs\REGRESSION_CHECKLIST.md 做受影響模組的手動檢查。" -ForegroundColor Green
 } else {
-    Write-Host "`n有測試失敗（結束代碼 $code）。請看上方的 FAIL! 訊息；詳細結果在 build-tests\test-results.xml" -ForegroundColor Red
+    Write-Host "`n有測試失敗（結束代碼 $code）。失敗訊息如上，完整輸出在 build-tests\test-logs\，彙總在 build-tests\test-results.xml" -ForegroundColor Red
 }
 exit $code

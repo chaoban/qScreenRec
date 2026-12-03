@@ -13,6 +13,7 @@
    powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Integration  # 再加真的錄影，約 1～2 分鐘
    ```
    動到 REC／CAP／DXGI／GDI／FF／WM、DPI 宣告或建置設定時一定要加 `-Integration`。**全部通過才能合併。**
+   腳本最後會逐一列出每個測試的 `Totals:` 行，失敗時直接印出 `FAIL!` 訊息與前後文；每個測試的完整輸出在 `build-tests\test-logs\<測試名稱>.txt`。
 4. **跑手動檢查**：§4 的「S 冒煙測試」每次必跑，再加上矩陣列出的段落。
 5. **記錄結果**：把 §6 的範本貼進 PR 描述（PR 範本已內建）。
 6. **修 bug 時**：先寫一個會失敗的自動測試（做不到就新增一列手動檢查），修好後確認它通過，並把它留下來當回歸測試。
